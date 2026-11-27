@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+- 排除 `pussack`（官中「脓血袋」）：静止脓包建筑，破裂只喷血/弹飞，不需要提前看见
+- `bouncecap`（官中「弹力菇」）继续抬升（会把你弹飞，是真危险）
+
 ## 0.2.2
 - 移除 `frigiant`（官中「寒霜草」，是植物不是生物）
 - 新增 `LiftTickNest`（默认 false）：蜱虫巢穴 `CaveTickSpawner` 不再被抬层级，保留伏击
