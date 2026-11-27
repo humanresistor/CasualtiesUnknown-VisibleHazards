@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.0";
+        public const string PluginVersion = "0.2.1";
 
         internal static ManualLogSource Log;
 
@@ -82,6 +82,12 @@ namespace VisibleHazards
             typeof(GuardScript), typeof(CrystalEnemy), typeof(ElderThornbackBehaviour),
             typeof(BloodSuckerScript), typeof(GrabberPlant), typeof(MindwipeScript),
             typeof(SpiderHandler), typeof(SpiderHandlerTBE),
+        };
+
+        // 有些敌人在预制体里没有我们能直接引用的组件，按对象名兜底识别
+        private static readonly string[] ExtraEnemyNamePrefixes =
+        {
+            "shadecrawler", "caveticks", "bloodsucker", "spiderhandler", "thornback",
         };
 
         private static readonly string[] EffectNames =
@@ -171,6 +177,7 @@ namespace VisibleHazards
             var everything = new Rect(-100000f, -100000f, 200000f, 200000f);
             if (Plugin.CfgLiftTraps.Value) Collect(TrapTypes, everything);
             if (Plugin.CfgLiftEnemies.Value) Collect(EnemyTypes, everything);
+            if (Plugin.CfgLiftEnemies.Value) CollectByName(everything);
 
             _coverBuckets.Clear();
             foreach (var sr in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
@@ -211,10 +218,47 @@ namespace VisibleHazards
                     if (c != null) AddTarget(c);
                 }
 
+                // 按名字兜底的敌人
+                string goName = go.transform.root.gameObject.name.ToLowerInvariant();
+                foreach (var pre in ExtraEnemyNamePrefixes)
+                {
+                    if (!goName.StartsWith(pre)) continue;
+                    if (pre == "bloodsucker" && !Plugin.CfgLiftBloodSucker.Value) break;
+                    var srn = go.GetComponent<SpriteRenderer>();
+                    if (srn != null && srn.sprite != null && !_targets.Contains(srn))
+                    {
+                        _targets.Add(srn);
+                        _targetOwner[srn.GetInstanceID()] = srn;
+                    }
+                    break;
+                }
+
                 // 遮挡物
                 var sr = go.GetComponent<SpriteRenderer>();
                 if (sr != null && sr.sprite != null && sr.enabled && !IsExcluded(go) && !IsLightOrEffect(sr))
                     AddCover(sr);
+            }
+        }
+
+        /// <summary>按名字兜底收集（暗影爬行者等预制体没有可直接引用的脚本类型）。</summary>
+        private void CollectByName(Rect area)
+        {
+            foreach (var sr in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
+            {
+                if (sr == null || sr.sprite == null || !sr.enabled) continue;
+                if (!area.Contains(sr.transform.position)) continue;
+
+                string n = sr.transform.root.gameObject.name.ToLowerInvariant();
+                bool match = false;
+                foreach (var pre in ExtraEnemyNamePrefixes)
+                    if (n.StartsWith(pre)) { match = true; break; }
+                if (!match) continue;
+
+                if (n.StartsWith("bloodsucker") && !Plugin.CfgLiftBloodSucker.Value) continue;
+                if (_targets.Contains(sr)) continue;
+
+                _targets.Add(sr);
+                _targetOwner[sr.GetInstanceID()] = sr;
             }
         }
 
