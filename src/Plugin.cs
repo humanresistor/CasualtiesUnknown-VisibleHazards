@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.1";
+        public const string PluginVersion = "0.2.2";
 
         internal static ManualLogSource Log;
 
@@ -22,6 +22,7 @@ namespace VisibleHazards
         internal static ConfigEntry<bool> CfgLiftTraps;
         internal static ConfigEntry<bool> CfgLiftEnemies;
         internal static ConfigEntry<bool> CfgLiftBloodSucker;
+        internal static ConfigEntry<bool> CfgLiftTickNest;
         internal static ConfigEntry<int> CfgMaxLift;
         internal static ConfigEntry<float> CfgMargin;
         internal static ConfigEntry<int> CfgMaxCoverOrder;
@@ -40,6 +41,7 @@ namespace VisibleHazards
             CfgRefreshInterval = Config.Bind("General", "RefreshInterval", 1.5f, "对象清单与遮挡物网格的刷新间隔（秒）/ Cache refresh interval");
             CfgLiftTraps = Config.Bind("General", "LiftTraps", true, "提升陷阱 / Lift trap sprites");
             CfgLiftEnemies = Config.Bind("General", "LiftEnemies", true, "提升敌人 / Lift enemy sprites");
+            CfgLiftTickNest = Config.Bind("General", "LiftTickNest", false, "蜱虫巢穴（踩上去才喷出蜱虫的触发体）默认不抬，抬起来等于剧透伏击 / Tick nests are ambush triggers, off by default");
             CfgLiftBloodSucker = Config.Bind("General", "LiftBloodSucker", false, "吸血虫属于背景层、不致命，默认不处理 / Blood suckers are background, off by default");
             CfgMaxLift = Config.Bind("General", "MaxLift", 2000, "层级上限 / Upper bound for sortingOrder");
             CfgMargin = Config.Bind("General", "Margin", 0.1f, "包围盒容差（格）/ Bounds tolerance");
@@ -85,9 +87,14 @@ namespace VisibleHazards
         };
 
         // 有些敌人在预制体里没有我们能直接引用的组件，按对象名兜底识别
-        private static readonly string[] ExtraEnemyNamePrefixes =
+        internal static readonly string[] ExtraEnemyNamePrefixes =
         {
-            "shadecrawler", "caveticks", "bloodsucker", "spiderhandler", "thornback",
+            // 生物（预制体名，实例一般是 name(Clone)）
+            "shadecrawler", "cavetick", "bloodsucker", "spiderhandler", "thornback",
+            "skullcrusher", "wallbiter", "snowstrider", "bouncecap",
+            "pussack", "overgrowntick", "grabbershroom", "grabberplant",
+            // 会动的危险物
+            "sidestabber",
         };
 
         private static readonly string[] EffectNames =
@@ -224,6 +231,7 @@ namespace VisibleHazards
                 {
                     if (!goName.StartsWith(pre)) continue;
                     if (pre == "bloodsucker" && !Plugin.CfgLiftBloodSucker.Value) break;
+                    if (IsTickNest(go) && !Plugin.CfgLiftTickNest.Value) break;
                     var srn = go.GetComponent<SpriteRenderer>();
                     if (srn != null && srn.sprite != null && !_targets.Contains(srn))
                     {
@@ -255,6 +263,7 @@ namespace VisibleHazards
                 if (!match) continue;
 
                 if (n.StartsWith("bloodsucker") && !Plugin.CfgLiftBloodSucker.Value) continue;
+                if (IsTickNest(sr.gameObject) && !Plugin.CfgLiftTickNest.Value) continue;
                 if (_targets.Contains(sr)) continue;
 
                 _targets.Add(sr);
@@ -436,6 +445,15 @@ namespace VisibleHazards
             string n = go.name.ToLowerInvariant();
             foreach (var bad in EffectNames)
                 if (n == bad || n.StartsWith(bad + " ") || n.StartsWith(bad + "(")) return true;
+            return false;
+        }
+
+        internal static bool IsTickNest(GameObject go)
+        {
+            foreach (var c in go.GetComponentsInParent<Component>(true))
+                if (c != null && c.GetType().Name == "CaveTickSpawner") return true;
+            foreach (var c in go.GetComponentsInChildren<Component>(true))
+                if (c != null && c.GetType().Name == "CaveTickSpawner") return true;
             return false;
         }
 
