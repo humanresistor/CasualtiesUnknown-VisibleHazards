@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.6";
+        public const string PluginVersion = "0.2.7";
 
         internal static ManualLogSource Log;
 
@@ -27,6 +27,7 @@ namespace VisibleHazards
         internal static ConfigEntry<float> CfgMargin;
         internal static ConfigEntry<int> CfgMaxCoverOrder;
         internal static ConfigEntry<float> CfgPrefetchMargin;
+        internal static ConfigEntry<float> CfgPruneMargin;
         internal static ConfigEntry<bool> CfgFreezeWhileVisible;
         internal static ConfigEntry<float> CfgRefreshInterval;
         internal static ConfigEntry<bool> CfgAutoTest;
@@ -47,6 +48,7 @@ namespace VisibleHazards
             CfgMargin = Config.Bind("General", "Margin", 0.1f, "包围盒容差（格）/ Bounds tolerance");
 
             CfgPrefetchMargin = Config.Bind("AntiPop", "PrefetchMargin", 20f, "预取带宽度（格）/ Prefetch band in blocks");
+            CfgPruneMargin = Config.Bind("AntiPop", "PruneMargin", 20f, "超出预取带多少格后把对象移出缓存（同时还原层级）/ Blocks beyond the prefetch band before eviction");
             CfgFreezeWhileVisible = Config.Bind("AntiPop", "FreezeWhileVisible", true, "屏幕内对象不改层级，避免跳变 / Do not change orders on screen");
             CfgMaxCoverOrder = Config.Bind("AntiPop", "MaxCoverOrder", 900, "层级高于它的 sprite 视为灯光/特效 / Sprites above this order are overlays");
 
@@ -107,6 +109,7 @@ namespace VisibleHazards
         private int _lastDepth = -999;
         private bool _wasGenerating;
         private bool _cacheDirty = true;
+        private bool _loggedCamera;
 
         private readonly List<SpriteRenderer> _targets = new List<SpriteRenderer>();
         private readonly Dictionary<int, Component> _targetOwner = new Dictionary<int, Component>();
@@ -150,6 +153,18 @@ namespace VisibleHazards
                 {
                     _wasGenerating = true;
                     return;
+                }
+
+                if (!_loggedCamera)
+                {
+                    var camComp = cam.GetComponent<Camera>();
+                    if (camComp != null)
+                    {
+                        _loggedCamera = true;
+                        float h = camComp.orthographicSize * 2f;
+                        float w = h * camComp.aspect;
+                        Plugin.Log.LogInfo($"相机视野: 高 {h:0.0} 格 × 宽 {w:0.0} 格（orthoSize={camComp.orthographicSize:0.0}, aspect={camComp.aspect:0.00}）");
+                    }
                 }
 
                 int depth = (int)world.biomeDepth;
@@ -295,7 +310,8 @@ namespace VisibleHazards
         /// <summary>把离开预取带很远的目标/遮挡物从缓存里剔掉，避免无限增长。</summary>
         private void PruneFarObjects(Rect prefetch)
         {
-            Rect wide = new Rect(prefetch.x - 120f, prefetch.y - 80f, prefetch.width + 240f, prefetch.height + 160f);
+            float prune = Mathf.Max(4f, Plugin.CfgPruneMargin.Value);
+            Rect wide = new Rect(prefetch.x - prune, prefetch.y - prune, prefetch.width + prune * 2f, prefetch.height + prune * 2f);
 
             for (int i = _targets.Count - 1; i >= 0; i--)
             {
