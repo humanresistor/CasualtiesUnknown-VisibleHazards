@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.3";
+        public const string PluginVersion = "0.2.4";
 
         internal static ManualLogSource Log;
 
@@ -82,7 +82,7 @@ namespace VisibleHazards
         private static readonly List<Type> EnemyTypes = new List<Type>
         {
             typeof(GuardScript), typeof(CrystalEnemy), typeof(ElderThornbackBehaviour),
-            typeof(BloodSuckerScript), typeof(GrabberPlant), typeof(MindwipeScript),
+            typeof(BloodSuckerScript), typeof(GrabberPlant),
             typeof(SpiderHandler), typeof(SpiderHandlerTBE),
         };
 
