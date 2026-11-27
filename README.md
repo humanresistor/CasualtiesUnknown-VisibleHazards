@@ -78,6 +78,7 @@
 |---|---|---|
 | General / Enabled | true | 总开关 |
 | General / VerboseLog | true | 前 40 次提升打印到日志 |
+| General / LogCameraInfo | false | 启动时打印一次相机视野尺寸（调参用） |
 | General / Interval | 0.25 | 层级更新间隔（秒） |
 | General / RefreshInterval | 1.5 | 保留项（现在换层才重建缓存） |
 | General / LiftTraps | true | 提升陷阱 |
