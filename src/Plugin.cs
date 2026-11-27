@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.2";
+        public const string PluginVersion = "0.2.3";
 
         internal static ManualLogSource Log;
 
@@ -92,7 +92,7 @@ namespace VisibleHazards
             // 生物（预制体名，实例一般是 name(Clone)）
             "shadecrawler", "cavetick", "bloodsucker", "spiderhandler", "thornback",
             "skullcrusher", "wallbiter", "snowstrider", "bouncecap",
-            "pussack", "overgrowntick", "grabbershroom", "grabberplant",
+            "overgrowntick", "grabbershroom", "grabberplant",
             // 会动的危险物
             "sidestabber",
         };
