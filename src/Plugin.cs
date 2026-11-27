@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.8";
+        public const string PluginVersion = "0.2.9";
 
         internal static ManualLogSource Log;
 
@@ -38,7 +38,7 @@ namespace VisibleHazards
             Log = Logger;
 
             CfgEnabled = Config.Bind("General", "Enabled", true, "总开关 / Master switch");
-            CfgVerbose = Config.Bind("General", "VerboseLog", true, "被提升时打印（前 40 次）/ Log lifts (first 40)");
+            CfgVerbose = Config.Bind("General", "VerboseLog", false, "被提升时打印（前 40 次），排查问题时再开 / Log lifts (first 40), for debugging");
             CfgLogCameraInfo = Config.Bind("General", "LogCameraInfo", false, "启动时打印一次相机视野尺寸（调参用，普通玩家不需要）/ Log camera view size once (for tuning)");
             CfgInterval = Config.Bind("General", "Interval", 0.25f, "层级更新间隔（秒）/ Update interval in seconds");
             CfgRefreshInterval = Config.Bind("General", "RefreshInterval", 1.5f, "对象清单与遮挡物网格的刷新间隔（秒）/ Cache refresh interval");
