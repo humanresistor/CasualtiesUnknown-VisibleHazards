@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.5";
+        public const string PluginVersion = "0.2.6";
 
         internal static ManualLogSource Log;
 
@@ -302,15 +302,29 @@ namespace VisibleHazards
                 var t = _targets[i];
                 if (t == null || !wide.Contains(t.transform.position))
                 {
-                    if (t != null) _targetOwner.Remove(t.GetInstanceID());
+                    if (t != null)
+                    {
+                        int id = t.GetInstanceID();
+                        // 淘汰前把层级还原，避免带着被抬过的值活到本层结束
+                        if (_originalOrder.TryGetValue(id, out int orig))
+                        {
+                            t.sortingOrder = orig;
+                            _originalOrder.Remove(id);
+                            StatRestored++;
+                        }
+                        _targetOwner.Remove(id);
+                    }
                     _targets.RemoveAt(i);
                 }
             }
 
+            var emptyKeys = new List<long>();
             foreach (var kv in _coverBuckets)
             {
                 kv.Value.RemoveAll(sr => sr == null || !wide.Contains(sr.transform.position));
+                if (kv.Value.Count == 0) emptyKeys.Add(kv.Key);
             }
+            foreach (var k in emptyKeys) _coverBuckets.Remove(k);
         }
 
         private void Collect(List<Type> types, Rect prefetch)
