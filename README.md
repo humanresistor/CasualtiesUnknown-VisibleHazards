@@ -118,7 +118,6 @@
 | `snowstrider` | 雪行者 | 名字识别 |
 | `guard` | 员工 | `GuardScript` |
 | `crystalenemy` | 显现体 | `CrystalEnemy` |
-| `mindwipe` | 精神抹除剂 | `MindwipeScript` |
 
 ### 明确不处理
 
@@ -126,6 +125,7 @@
 |---|---|---|
 | `caveticks`（挂 `CaveTickSpawner`） | 蜱虫巢穴 | 踩上去才喷出 16 只蜱虫，抬层级等于剧透伏击；`LiftTickNest` 可开 |
 | `bloodsucker` | 吸血虫 | 属背景层、不致命；`LiftBloodSucker` 可开 |
+| `mindwipe` | 精神抹除剂 | 是药瓶；`MindwipeScript` 是喝下后挂在**玩家自己身上**的状态脚本，不是生物 |
 | `pussack` | 脓血袋 | 静止的脓包建筑，破裂只会喷血/弹飞，不需要提前看见 |
 | `frigiant` | **寒霜草** | 是植物，不是生物 |
 | `wallflower` | — | 纯装饰（一层上千个），不做处理 |
