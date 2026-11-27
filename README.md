@@ -85,13 +85,51 @@
 | AntiPop / MaxCoverOrder | 900 | 层级高于它的 sprite 视为灯光/特效，不当遮挡物 |
 | Testing / AutoTest | false | 自动跑 9 层并输出全图统计（会禁用成就） |
 
-## 覆盖的对象
+## 覆盖的对象（含官方中文名）
 
-**陷阱**：`BearTrap`、`SpikeStabberScript`、`FanTrap`、`MineScript`、`GunmineScript`、`TurretScript`、
-`CeilingTurret`、`SoundCannon`、`LaserDroneScript`、`SawbladeScript`、`GeyserScript`
+### 陷阱 / 机关
 
-**敌人**：`GuardScript`、`CrystalEnemy`、`ElderThornbackBehaviour`、`GrabberPlant`、`MindwipeScript`、
-`SpiderHandler`、`SpiderHandlerTBE`（`BloodSuckerScript` 默认关闭）
+| 脚本 / 预制体 | 官中名称 |
+|---|---|
+| `BearTrap` | 老旧机械（捕兽夹） |
+| `SpikeStabberScript` | 老旧机械（尖刺刺击器） |
+| `FanTrap` | 老旧机械（风扇） |
+| `MineScript` / `GunmineScript` | 地雷 / 枪地雷 |
+| `TurretScript` / `CeilingTurret` | 炮塔 / 顶置炮塔 |
+| `SoundCannon` | 音波炮 |
+| `LaserDroneScript` | 冷冻无人机 |
+| `SawbladeScript` | 圆锯片 |
+| `GeyserScript` | 间歇泉 |
+| `bouncecap` | 弹力菇 |
+| `sidestabber` | 穿刺菇 |
+| `grabberplant` / `grabbershroom` | 抓缠草 / 抓缠菇 |
+
+### 生物
+
+| 预制体 / 脚本 | 官中名称 | 说明 |
+|---|---|---|
+| `spiderhandler` / `SpiderHandler` / `SpiderHandlerTBE` | 蜘蛛 | 两套控制器 |
+| `shadecrawler` | 暗影爬行者 | 名字识别 |
+| `cavetick` | 洞穴蜱虫 | 单只生物 |
+| `overgrowntick` | 巨型蜱虫 | 名字识别 |
+| `wallbiter` | 沙行兽 | 名字识别（英文 Sand stalker） |
+| `skullcrusher` | 碎颅者 | 名字识别 |
+| `thornbackyoung` / `thornbackelder` | 棘背兽 / 棘背兽长老 | 名字识别 |
+| `snowstrider` | 雪行者 | 名字识别 |
+| `guard` | 员工 | `GuardScript` |
+| `crystalenemy` | 显现体 | `CrystalEnemy` |
+| `pussack` | 脓血袋 | 静止生物体 |
+| `mindwipe` | 精神抹除剂 | `MindwipeScript` |
+
+### 明确不处理
+
+| 对象 | 官方名称 | 原因 |
+|---|---|---|
+| `caveticks`（挂 `CaveTickSpawner`） | 蜱虫巢穴 | 踩上去才喷出 16 只蜱虫，抬层级等于剧透伏击；`LiftTickNest` 可开 |
+| `bloodsucker` | 吸血虫 | 属背景层、不致命；`LiftBloodSucker` 可开 |
+| `frigiant` | **寒霜草** | 是植物，不是生物 |
+| `wallflower` | — | 纯装饰（一层上千个），不做处理 |
+| 掉落物 / 肢体 / 灯光 / 粒子 | — | 作为遮挡物时排除，本身也不抬 |
 
 ## 联机
 
