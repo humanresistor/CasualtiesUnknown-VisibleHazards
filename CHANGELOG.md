@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9
+- `General/VerboseLog` 默认改为 **false**（前 40 次提升不再打印，玩家日志保持干净）
+  需要排查时改成 true 即可
+
 ## 0.2.8
 - 相机视野日志改为 `General/LogCameraInfo`（默认 **false**），普通玩家日志里不再出现这行
 
