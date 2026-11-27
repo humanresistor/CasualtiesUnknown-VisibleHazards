@@ -92,6 +92,12 @@
 | AntiPop / MaxCoverOrder | 900 | 层级高于它的 sprite 视为灯光/特效，不当遮挡物 |
 | Testing / AutoTest | false | 自动跑 9 层并输出全图统计（会禁用成就） |
 
+> **升级提示 / After upgrading**：BepInEx **不会覆盖已存在的配置值**（BepInEx does not overwrite existing config values）。
+> 旧 `cfg` 里保留的是你原来的设置；新版本若改了某些默认值（例如把日志默认关掉），
+> 需要手动改，或直接删掉 `cfg` 让插件按新默认值重新生成。
+> The old cfg keeps your previous values; if a new version changes a default (e.g. logging now off),
+> edit the cfg manually or delete it so the plugin regenerates it.
+
 ## 覆盖的对象（含官方中文名）
 
 ### 陷阱 / 机关
