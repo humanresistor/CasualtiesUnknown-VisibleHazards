@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.4";
+        public const string PluginVersion = "0.2.5";
 
         internal static ManualLogSource Log;
 
@@ -273,6 +273,10 @@ namespace VisibleHazards
 
         private void AddTarget(Component comp)
         {
+            // 防御：任何带 Body/Limb 的对象都是玩家或自身肢体，永远不当目标
+            if (comp.GetComponentInParent<Body>() != null) return;
+            if (comp.GetComponentInParent<Limb>() != null) return;
+
             var sprite = MainSprite(comp.gameObject);
             if (sprite == null) return;
             int id = sprite.GetInstanceID();
@@ -321,6 +325,9 @@ namespace VisibleHazards
                     var comp = obj as Component;
                     if (comp == null) continue;
                     if (!prefetch.Contains(comp.transform.position)) continue;
+
+                    if (comp.GetComponentInParent<Body>() != null) continue;
+                    if (comp.GetComponentInParent<Limb>() != null) continue;
 
                     var sprite = MainSprite(comp.gameObject);
                     if (sprite == null) continue;
