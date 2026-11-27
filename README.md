@@ -77,7 +77,7 @@
 | 键 | 默认 | 说明 |
 |---|---|---|
 | General / Enabled | true | 总开关 |
-| General / VerboseLog | true | 前 40 次提升打印到日志 |
+| General / VerboseLog | false | 被提升时打印（前 40 次），排查问题时再开 |
 | General / LogCameraInfo | false | 启动时打印一次相机视野尺寸（调参用） |
 | General / Interval | 0.25 | 层级更新间隔（秒） |
 | General / RefreshInterval | 1.5 | 保留项（现在换层才重建缓存） |
