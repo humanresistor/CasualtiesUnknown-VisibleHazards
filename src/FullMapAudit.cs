@@ -19,7 +19,7 @@ namespace VisibleHazards
             typeof(GunmineScript), typeof(TurretScript), typeof(CeilingTurret), typeof(SoundCannon),
             typeof(LaserDroneScript), typeof(SawbladeScript), typeof(GeyserScript),
             typeof(GuardScript), typeof(CrystalEnemy), typeof(ElderThornbackBehaviour),
-            typeof(BloodSuckerScript), typeof(GrabberPlant), typeof(MindwipeScript),
+            typeof(BloodSuckerScript), typeof(GrabberPlant),
             typeof(SpiderHandler), typeof(SpiderHandlerTBE),
         };
 
@@ -74,6 +74,31 @@ namespace VisibleHazards
                     if (samples.Count < 12)
                         samples.Add($"  {typeName} 被 {coverName} 遮住：order {sprite.sortingOrder} → {Mathf.Min(maxCover + 1, Plugin.CfgMaxLift.Value)}");
                 }
+            }
+
+            // 按名字识别的生物单独统计（它们没有可直接引用的脚本类型）
+            var byName = new Dictionary<string, int[]>();
+            foreach (var sr in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
+            {
+                if (sr == null || sr.sprite == null || !sr.enabled) continue;
+                string n = sr.transform.root.gameObject.name.ToLowerInvariant();
+                if (!n.Contains("(clone)")) continue;
+                foreach (var pre in HazardRunner.ExtraEnemyNamePrefixes)
+                {
+                    if (!n.StartsWith(pre)) continue;
+                    if (pre == "bloodsucker" && !Plugin.CfgLiftBloodSucker.Value) break;
+                    if (!byName.TryGetValue(pre, out var acc2)) byName[pre] = acc2 = new int[2];
+                    acc2[0]++;
+                    var (mc, _cn) = MaxCover(buckets, sr);
+                    if (mc != int.MinValue) acc2[1]++;
+                    break;
+                }
+            }
+            if (byName.Count > 0)
+            {
+                var parts2 = byName.OrderByDescending(kv => kv.Value[0])
+                    .Select(kv => $"{kv.Key} {kv.Value[1]}/{kv.Value[0]}");
+                lines.Add("按名字识别的生物：" + string.Join("，", parts2));
             }
 
             lines.Add($"陷阱+敌人总数：{totalHazards}，其中被遮挡：{covered}" + (totalHazards > 0 ? $"（{(float)covered / totalHazards * 100f:0.0}%）" : ""));
