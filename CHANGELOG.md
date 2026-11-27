@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+- 移除 `frigiant`（官中「寒霜草」，是植物不是生物）
+- 新增 `LiftTickNest`（默认 false）：蜱虫巢穴 `CaveTickSpawner` 不再被抬层级，保留伏击
+- README 覆盖表补上官方中文名称
+
 ## 0.2.1
 - 新增按对象名兜底识别：暗影爬行者（shadecrawler）、洞穴蜱虫（caveticks）等预制体里没有可直接引用组件的敌人
 - README 示例改为「暗影爬行者藏在尸体后面」
