@@ -12,7 +12,7 @@ namespace VisibleHazards
     {
         public const string PluginGuid = "humanresistor.cu.visiblehazards";
         public const string PluginName = "Visible Hazards";
-        public const string PluginVersion = "0.2.9";
+        public const string PluginVersion = "0.3.0";
 
         internal static ManualLogSource Log;
 
@@ -117,6 +117,7 @@ namespace VisibleHazards
         private readonly Dictionary<int, Component> _targetOwner = new Dictionary<int, Component>();
         private readonly Dictionary<long, List<SpriteRenderer>> _coverBuckets = new Dictionary<long, List<SpriteRenderer>>();
         private readonly Dictionary<int, int> _originalOrder = new Dictionary<int, int>();
+        private readonly Dictionary<int, bool> _hazardCache = new Dictionary<int, bool>();
         private int _logged;
 
         internal static int StatScans;
@@ -197,6 +198,7 @@ namespace VisibleHazards
         {
             _targets.Clear();
             _targetOwner.Clear();
+            _hazardCache.Clear();
 
             var everything = new Rect(-100000f, -100000f, 200000f, 200000f);
             if (Plugin.CfgLiftTraps.Value) Collect(TrapTypes, everything);
@@ -207,7 +209,7 @@ namespace VisibleHazards
             foreach (var sr in UnityEngine.Object.FindObjectsOfType<SpriteRenderer>())
             {
                 if (sr == null || sr.sprite == null || !sr.enabled) continue;
-                if (IsExcluded(sr.gameObject) || IsLightOrEffect(sr)) continue;
+                if (IsExcluded(sr.gameObject) || IsHazardObject(sr.gameObject) || IsLightOrEffect(sr)) continue;
 
                 long key = CellKey(sr.transform.position);
                 if (!_coverBuckets.TryGetValue(key, out var list)) _coverBuckets[key] = list = new List<SpriteRenderer>();
@@ -260,7 +262,8 @@ namespace VisibleHazards
 
                 // 遮挡物
                 var sr = go.GetComponent<SpriteRenderer>();
-                if (sr != null && sr.sprite != null && sr.enabled && !IsExcluded(go) && !IsLightOrEffect(sr))
+                if (sr != null && sr.sprite != null && sr.enabled && !IsExcluded(go)
+                    && !IsHazardObject(go) && !IsLightOrEffect(sr))
                     AddCover(sr);
             }
         }
@@ -457,6 +460,31 @@ namespace VisibleHazards
                 comp is GunmineScript || comp is TurretScript || comp is CeilingTurret || comp is SoundCannon ||
                 comp is LaserDroneScript || comp is SawbladeScript || comp is GeyserScript) return "陷阱";
             return "敌人";
+        }
+
+        /// <summary>这个对象（或它的父级）是不是陷阱/敌人。是的话绝不能当遮挡物，否则会互相抬层级。</summary>
+        private bool IsHazardObject(GameObject go)
+        {
+            if (go == null) return false;
+            if (_hazardCache.TryGetValue(go.GetInstanceID(), out bool cached)) return cached;
+
+            bool hazard = false;
+            Transform t = go.transform;
+            for (int depth = 0; depth < 3 && t != null && !hazard; depth++, t = t.parent)
+            {
+                var g = t.gameObject;
+                foreach (var type in TrapTypes) if (g.GetComponent(type) != null) { hazard = true; break; }
+                if (hazard) break;
+                foreach (var type in EnemyTypes) if (g.GetComponent(type) != null) { hazard = true; break; }
+                if (hazard) break;
+
+                string n = g.name.ToLowerInvariant();
+                foreach (var pre in ExtraEnemyNamePrefixes)
+                    if (n.StartsWith(pre)) { hazard = true; break; }
+            }
+
+            _hazardCache[go.GetInstanceID()] = hazard;
+            return hazard;
         }
 
         internal static SpriteRenderer MainSprite(GameObject go)
