@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- 修复：陷阱与敌人不再被当作遮挡物
+  之前 FanTrap / Mine / Gunmine / Sawblade / Geyser 以及按名字识别的敌人都可能成为遮挡物，
+  两个包围盒互相重叠时会出现「A 等 B+1、B 等 A+1」的每轮 +1 死循环，直到 MaxLift 封顶
+
 ## 0.2.9
 - `General/VerboseLog` 默认改为 **false**（前 40 次提升不再打印，玩家日志保持干净）
   需要排查时改成 true 即可
