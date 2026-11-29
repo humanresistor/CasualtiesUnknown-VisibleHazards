@@ -202,6 +202,8 @@ dotnet build VisibleHazards.csproj -c Release
 
 ## English
 
+> Casualties: Unknown BepInEx 5 plugin: **traps and enemies are lifted above whatever prop covers them**, without popping in on screen.
+
 ### Overview
 
 You would rather not have a mine under that bush, or a shade crawler behind that corpse, right?
