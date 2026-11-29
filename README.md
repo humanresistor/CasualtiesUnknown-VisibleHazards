@@ -28,6 +28,14 @@
 
 本插件做的事只有一件：**当陷阱/敌人被别人挡住时，把它的 `sortingOrder` 抬到遮挡物之上。**
 
+## 安装
+
+1. 游戏根目录装 **BepInEx 5.4.23.5 x64**（装完能看到 `winhttp.dll` 和 `BepInEx` 文件夹）
+2. 把 `VisibleHazards.dll` 放进 `BepInEx/plugins/`
+3. 从 **Steam** 启动游戏
+
+更新 DLL 前请先退出游戏，否则文件被占用会复制失败。
+
 ## 原理
 
 原版自己就有类似写法，比如 `CorpseScript` 把尸体旁的掉落物设成 `尸体.order + 1`。
@@ -151,14 +159,6 @@
 - 只改本机的 `SpriteRenderer.sortingOrder`，不碰游戏状态、不发包
 - Together 的同步表里没有 sortingOrder（它只在背包槽、举座、特效等少数地方自己改）
 - 服务端不需要安装；装了的客户端各自看到效果，没装的照旧
-
-## 安装
-
-1. 游戏根目录装 **BepInEx 5.4.23.5 x64**（装完能看到 `winhttp.dll` 和 `BepInEx` 文件夹）
-2. 把 `VisibleHazards.dll` 放进 `BepInEx/plugins/`
-3. 从 **Steam** 启动游戏
-
-更新 DLL 前请先退出游戏，否则文件被占用会复制失败。
 
 ## 构建（改代码才需要）
 
