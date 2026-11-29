@@ -202,6 +202,12 @@ dotnet build VisibleHazards.csproj -c Release
 
 ## English
 
+### Overview
+
+You would rather not have a mine under that bush, or a shade crawler behind that corpse, right?
+Traps and enemies are raised above whatever prop covers them - and the lift only happens while they are **off screen**, so nothing pops out in front of you and steals your attention.
+Performance was taken into account: a normal run stays smooth; crank the trap multiplier to 3.0 and only better hardware will save you.
+
 A BepInEx 5 plugin for **Casualties: Unknown 1.0.2** that lifts trap and enemy sprites above whatever
 world prop (bush, hay pile, corpse, stalagmite…) is currently drawn in front of them.
 
